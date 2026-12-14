@@ -64,8 +64,21 @@
     width: 88px; background: #7bd389; color: #1b1630; font-size: 1.05rem; line-height: 1.2;
     padding: 10px 6px; min-height: 240px; display: flex; align-items: center; justify-content: center; text-align: center;
   }
-  .rec-row { display: flex; gap: 8px; margin-top: 10px; }
-  .rec-row .btn { flex: 1; }
+  .memo {
+    background: #f4f4f6; color: #1b1630; border-radius: 20px; padding: 10px 10px 12px;
+    margin-top: 10px; border: 3px solid #0b1630;
+  }
+  #wave { width: 100%; height: 110px; display: block; background: #ececec; border-radius: 12px; }
+  .rec-time { text-align: center; font-size: 1.8rem; font-weight: 700; margin: 8px 0 6px; }
+  .rec-controls { display: flex; gap: 8px; align-items: center; }
+  .rec-controls .btn { flex: 1; }
+  .play-round {
+    width: 64px; min-height: 64px; flex: 0 0 64px; border-radius: 50%;
+    font-size: 1.6rem; background: #1b1630; color: #fff; padding: 0;
+  }
+  .play-round:disabled { opacity: .35; }
+  .replace { width: 100%; margin-top: 8px; background: #ff3b30; color: #fff; display: none; }
+  .replace.show { display: block; }
   .dot { width: 12px; height: 12px; border-radius: 50%; background: #666; display: inline-block; }
   .dot.on { background: #ff4d4d; animation: blink .8s infinite; }
   @keyframes blink { 50% { opacity: .35; } }
@@ -117,9 +130,16 @@
       <div class="rocket-wrap"><button class="rocket" id="rk0" type="button" aria-label="Rocket 1"></button></div>
       <div class="rocket-wrap"><button class="rocket" id="rk1" type="button" aria-label="Rocket 2"></button></div>
     </div>
-    <div class="rec-row" id="recRow" hidden>
-      <button class="btn ghost" id="recBtn" type="button"><span class="dot" id="recDot"></span> Record</button>
-      <button class="btn ghost" id="playRecBtn" type="button" disabled>Play me</button>
+    <div id="recRow" hidden>
+      <div class="memo">
+        <canvas id="wave" width="560" height="140"></canvas>
+        <div class="rec-time" id="recTime">00:00</div>
+        <div class="rec-controls">
+          <button class="btn ghost" id="recBtn" type="button">Record</button>
+          <button class="play-round" id="playRecBtn" type="button" disabled aria-label="Play">▶</button>
+        </div>
+        <button class="replace" id="replaceBtn" type="button">Replace</button>
+      </div>
     </div>
     <div class="gap"></div>
     <button class="btn" id="launchBtn" type="button">Launch</button>
@@ -153,6 +173,7 @@ let selected = null;
 let heard = new Set();
 let recordedBlob = null, recUrl = null, mediaRecorder = null, recChunks = [];
 let recStream = null;
+let recAnalyser = null, recAnim = 0, recStart = 0;
 let hasPlayedBack = false, heardModel = false, muted = false;
 
 const planet = document.getElementById("planet");
@@ -270,7 +291,79 @@ function pickMime() {
 async function ensureMic() {
   if (recStream && recStream.getTracks().some(t => t.readyState === "live")) return recStream;
   recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  try {
+    const ac = ctx();
+    const src = ac.createMediaStreamSource(recStream);
+    recAnalyser = ac.createAnalyser();
+    recAnalyser.fftSize = 256;
+    src.connect(recAnalyser);
+  } catch (e) { recAnalyser = null; }
   return recStream;
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const cs = Math.max(0, Math.floor((sec - Math.floor(sec)) * 100));
+  return "00:" + String(s).padStart(2, "0") + "." + String(cs).padStart(2, "0");
+}
+
+function drawBars(values) {
+  const c = document.getElementById("wave");
+  if (!c) return;
+  const g = c.getContext("2d");
+  g.fillStyle = "#ececec";
+  g.fillRect(0, 0, c.width, c.height);
+  const n = values.length;
+  const gap = 3;
+  const w = Math.max(2, (c.width - n * gap) / n);
+  const mid = c.height / 2;
+  g.fillStyle = "#1b1630";
+  for (let i = 0; i < n; i++) {
+    const h = Math.max(6, values[i] * (c.height - 16));
+    g.fillRect(i * (w + gap), mid - h / 2, w, h);
+  }
+}
+
+function clearWave() {
+  drawBars(new Array(48).fill(0.06));
+  document.getElementById("recTime").textContent = "00:00.00";
+  document.getElementById("replaceBtn").classList.remove("show");
+  document.getElementById("playRecBtn").disabled = true;
+}
+
+function liveWave() {
+  if (!recAnalyser) return;
+  const arr = new Uint8Array(recAnalyser.fftSize);
+  recAnalyser.getByteTimeDomainData(arr);
+  const n = 48;
+  const step = Math.floor(arr.length / n);
+  const bars = [];
+  for (let i = 0; i < n; i++) {
+    let m = 0;
+    for (let j = 0; j < step; j++) m = Math.max(m, Math.abs(arr[i * step + j] - 128));
+    bars.push(m / 128);
+  }
+  drawBars(bars);
+  document.getElementById("recTime").textContent = fmtTime((performance.now() - recStart) / 1000);
+  recAnim = requestAnimationFrame(liveWave);
+}
+
+async function drawBlobWave(blob) {
+  try {
+    const ac = ctx();
+    const audio = await ac.decodeAudioData(await blob.arrayBuffer());
+    const ch = audio.getChannelData(0);
+    const n = 56;
+    const step = Math.max(1, Math.floor(ch.length / n));
+    const bars = [];
+    for (let i = 0; i < n; i++) {
+      let m = 0;
+      for (let j = 0; j < step; j++) m = Math.max(m, Math.abs(ch[i * step + j] || 0));
+      bars.push(Math.min(1, m * 2.8));
+    }
+    drawBars(bars);
+    document.getElementById("recTime").textContent = fmtTime(audio.duration);
+  } catch (e) {}
 }
 
 function showHome() {
@@ -301,6 +394,7 @@ function nextRound() {
   recUrl = null;
   document.getElementById("playRecBtn").disabled = true;
   document.getElementById("recBtn").textContent = "Record";
+  clearWave();
   document.querySelectorAll(".rocket").forEach(r => { r.classList.remove("selected", "fly"); r.style.transform = ""; });
   round += 1;
   if (round > total) {
@@ -375,6 +469,7 @@ document.getElementById("recBtn").onclick = async () => {
     mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     mediaRecorder.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
     mediaRecorder.onstop = () => {
+      cancelAnimationFrame(recAnim);
       const type = mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : "audio/mp4";
       if (!recChunks.length) {
         promptEl.textContent = "No sound. Tap Record again.";
@@ -386,11 +481,16 @@ document.getElementById("recBtn").onclick = async () => {
       recUrl = URL.createObjectURL(recordedBlob);
       document.getElementById("playRecBtn").disabled = false;
       document.getElementById("recBtn").textContent = "Record";
-      const dot = document.getElementById("recDot");
-      if (dot) dot.classList.remove("on");
+      document.getElementById("replaceBtn").classList.add("show");
+      promptEl.textContent = "Play, or Replace, then Launch.";
+      drawBlobWave(recordedBlob);
     };
     mediaRecorder.start();
-    document.getElementById("recBtn").innerHTML = '<span class="dot on" id="recDot"></span> Stop';
+    recStart = performance.now();
+    cancelAnimationFrame(recAnim);
+    liveWave();
+    document.getElementById("recBtn").textContent = "Stop";
+    document.getElementById("replaceBtn").classList.remove("show");
     promptEl.textContent = "Recording… tap Stop.";
   } catch (err) {
     const ua = navigator.userAgent || "";
@@ -408,8 +508,21 @@ document.getElementById("recBtn").onclick = async () => {
 document.getElementById("playRecBtn").onclick = () => {
   if (!recUrl) return;
   if (muted) { hasPlayedBack = true; return; }
-  new Audio(recUrl).play();
+  const a = new Audio(recUrl);
+  a.play();
   hasPlayedBack = true;
+  promptEl.textContent = "Now Launch.";
+};
+
+document.getElementById("replaceBtn").onclick = () => {
+  recordedBlob = null;
+  hasPlayedBack = false;
+  if (recUrl) URL.revokeObjectURL(recUrl);
+  recUrl = null;
+  document.getElementById("playRecBtn").disabled = true;
+  document.getElementById("recBtn").textContent = "Record";
+  clearWave();
+  promptEl.textContent = "Record again.";
 };
 
 launchBtn.onclick = () => {
