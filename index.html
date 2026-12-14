@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Planet Sound Mission</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet" />
 <style>
   :root { --ink:#f7fbff; --muted:#c9dff7; --sun:#ffd166; --ok:#7bd389; --bad:#ff8a80; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
-    font-family: Fredoka, "Noto Sans TC", sans-serif;
+    font-family: Fredoka, sans-serif;
     color: var(--ink);
     background: radial-gradient(1200px 600px at 50% -10%, #2b4a8a 0%, #0b1630 42%, #070b18 100%);
     min-height: 100%;
@@ -24,7 +24,7 @@
       radial-gradient(1.5px 1.5px at 70% 80%, #fff 50%, transparent 52%); }
   .app { width: min(560px, 100%); margin: 0 auto; padding: 12px 12px 28px; position: relative; z-index: 1; }
   h1 { font-size: clamp(1.45rem, 6vw, 1.9rem); margin: 8px 0 4px; text-align: center; }
-  .zh { font-family: "Noto Sans TC", sans-serif; font-size: .92rem; color: var(--muted); text-align: center; margin: 0 0 10px; }
+  .zh { font-size: .92rem; color: var(--muted); text-align: center; margin: 0 0 10px; }
   .hud { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
   button { font-family: inherit; font-weight: 700; cursor: pointer; border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; }
   .btn { background: var(--sun); color: #1b1630; font-size: 1.2rem; padding: 10px 16px; width: 100%; }
@@ -98,7 +98,7 @@
 
   <section id="home">
     <h1>Planet Sound Mission</h1>
-    <p class="zh">先聽音，再講音，再揀字母。得字首音。</p>
+    <p class="zh">Hear the sound. Say the sound. Pick the letter. First sound only.</p>
     <p class="prompt">Pick a planet. Then Level 1, 2 or 3.</p>
     <div class="week-grid">
       <button class="btn week-btn" data-week="1" type="button">Week 1<br>Sun<br>s  a</button>
