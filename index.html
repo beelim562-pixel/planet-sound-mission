@@ -354,7 +354,15 @@ document.getElementById("recBtn").onclick = async () => {
     document.getElementById("recDot").classList.add("on");
     document.getElementById("recBtn").innerHTML = '<span class="dot on" id="recDot"></span> Stop';
   } catch (err) {
-    promptEl.textContent = "Microphone needs Chrome / Safari (not file://).";
+    const ua = navigator.userAgent || "";
+    const inApp = /Telegram|FBAN|FBAV|Instagram|Line\//i.test(ua);
+    if (inApp) {
+      promptEl.textContent = "Open in Safari. Tap the share button → Open in Safari.";
+    } else if (!window.MediaRecorder) {
+      promptEl.textContent = "This browser cannot record. Open in Safari.";
+    } else {
+      promptEl.textContent = "Allow microphone, then tap Record again.";
+    }
   }
 };
 
