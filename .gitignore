@@ -1,0 +1,7 @@
+audio/soundcity/
+*.mp3
+*.aiff
+*.wav
+*.docx
+*.json
+.DS_Store

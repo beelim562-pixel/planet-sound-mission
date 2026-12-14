@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Planet Sound Mission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#f7fbff; --muted:#c9dff7; --sun:#ffd166; --ok:#7bd389; --bad:#ff8a80; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: Fredoka, "Noto Sans TC", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 600px at 50% -10%, #2b4a8a 0%, #0b1630 42%, #070b18 100%);
+    min-height: 100%;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; opacity: .7;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #fff 50%, transparent 52%),
+      radial-gradient(2px 2px at 80% 22%, #fff 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 30% 70%, #fff 50%, transparent 52%),
+      radial-gradient(1.5px 1.5px at 70% 80%, #fff 50%, transparent 52%); }
+  .app { width: min(560px, 100%); margin: 0 auto; padding: 12px 12px 28px; position: relative; z-index: 1; }
+  h1 { font-size: clamp(1.45rem, 6vw, 1.9rem); margin: 8px 0 4px; text-align: center; }
+  .zh { font-family: "Noto Sans TC", sans-serif; font-size: .92rem; color: var(--muted); text-align: center; margin: 0 0 10px; }
+  .hud { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
+  button { font-family: inherit; font-weight: 700; cursor: pointer; border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; }
+  .btn { background: var(--sun); color: #1b1630; font-size: 1.2rem; padding: 10px 16px; width: 100%; }
+  .btn.ghost { background: #1c3a6e; color: #fff; }
+  .btn.ok { background: var(--ok); }
+  .tiny { min-height: 40px; font-size: 1rem; width: auto; padding: 6px 12px; }
+  [hidden] { display: none !important; }
+  .week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .week-btn { min-height: 88px; font-size: 1.05rem; line-height: 1.25; }
+  .sky { position: relative; height: 240px; border: 3px solid #8fb7ff55; border-radius: 24px; overflow: hidden; background: linear-gradient(#1a3b78, #0c1b3a); }
+  .planet {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 4.4rem; font-weight: 700; color: #1b1630;
+    box-shadow: inset -18px -14px 0 #00000033, 0 8px 0 #00000044;
+  }
+  .planet.s { background: radial-gradient(circle at 35% 30%, #ffe08a, #f0b429 45%, #c98412); }
+  .planet.a { background: radial-gradient(circle at 35% 30%, #b8f1c8, #5ec98a 45%, #2e8b57); }
+  .planet.m { background: radial-gradient(circle at 35% 30%, #ffb38a, #e07a3d 45%, #9a3b12); }
+  .planet.t { background: radial-gradient(circle at 35% 30%, #c9b6ff, #7b61c8 45%, #4a328a); color: #fff; }
+  .planet.n { background: radial-gradient(circle at 35% 30%, #dce7f5, #8aa4c4 45%, #4d6482); }
+  .planet.i { background: radial-gradient(circle at 35% 30%, #ffe3f0, #f48fb1 45%, #c2185b); }
+  .planet.p { background: radial-gradient(circle at 35% 30%, #ffd1dc, #ff7aa2 45%, #c2185b); }
+  .planet.d { background: radial-gradient(circle at 35% 30%, #3d3d55, #1a1a2e 55%, #0b0b14); color: #fff; }
+  .planet.q { background: radial-gradient(circle at 35% 30%, #d0e6ff, #6ea8ff 45%, #2b5aa8); color: #fff; font-size: 3.6rem; }
+  .prompt { text-align: center; font-size: 1.15rem; margin: 10px 0; min-height: 2.4em; }
+  .rockets { display: flex; justify-content: space-around; gap: 12px; margin-top: 12px; }
+  .rocket-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .rocket { width: 92px; height: 140px; background: none; border: 0; padding: 0; filter: drop-shadow(0 6px 0 #0003); position: relative; }
+  .rk-letter { position: absolute; left: 0; right: 0; top: 48px; font-size: 2.2rem; color: #1b1630; pointer-events: none; font-weight: 700; }
+  .rocket.selected { outline: 4px solid var(--sun); outline-offset: 4px; border-radius: 20px; }
+  .rocket.fly { animation: fly .9s ease-in forwards; }
+  @keyframes fly { to { transform: translateY(-220px) scale(.7); opacity: .2; } }
+  .stage-row { display: flex; gap: 8px; align-items: stretch; }
+  .stage-row .sky { flex: 1; }
+  .hear-side {
+    width: 88px; background: #7bd389; color: #1b1630; font-size: 1.05rem; line-height: 1.2;
+    padding: 10px 6px; min-height: 240px; display: flex; align-items: center; justify-content: center; text-align: center;
+  }
+  .rec-row { display: flex; gap: 8px; margin-top: 10px; }
+  .rec-row .btn { flex: 1; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #666; display: inline-block; }
+  .dot.on { background: #ff4d4d; animation: blink .8s infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .modal { position: fixed; inset: 0; background: #0007; display: grid; place-items: center; z-index: 5; }
+  .card { background: #fff; color: #1b1630; padding: 18px; border-radius: 20px; width: min(340px, 90%); text-align: center; }
+  .card h2 { margin: 0 0 8px; font-size: 1.8rem; }
+  .gap { height: 10px; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="app">
+  <div class="hud">
+    <span id="levelTag">Planet Sound Mission</span>
+    <button class="btn tiny ghost" id="muteBtn" type="button">Sound on</button>
+  </div>
+
+  <section id="home">
+    <h1>Planet Sound Mission</h1>
+    <p class="zh">先聽音，再講音，再揀字母。得字首音。</p>
+    <p class="prompt">Pick a planet. Then Level 1, 2 or 3.</p>
+    <div class="week-grid">
+      <button class="btn week-btn" data-week="1" type="button">Week 1<br>Sun<br>s  a</button>
+      <button class="btn week-btn ghost" data-week="2" type="button">Week 2<br>Mars<br>m  t</button>
+      <button class="btn week-btn ghost" data-week="3" type="button">Week 3<br>Moon<br>n  i</button>
+      <button class="btn week-btn ghost" data-week="4" type="button">Week 4<br>Red planet<br>p  d</button>
+    </div>
+    <p class="zh" id="weekHint">Letters: —</p>
+    <button class="btn" id="start1" type="button">Level 1 — Hear and launch</button>
+    <div class="gap"></div>
+    <button class="btn ghost" id="start2" type="button">Level 2 — Hear, then record</button>
+    <div class="gap"></div>
+    <button class="btn ghost" id="start3" type="button">Level 3 — Hear, pick the letter</button>
+    <p class="zh">Online copy uses computer letter sounds (classroom). First sound only.</p>
+    <p class="zh"><a href="cards.html" style="color:#ffd166">Picture / letter cards</a></p>
+  </section>
+
+  <section id="play" hidden>
+    <div class="hud">
+      <strong id="roundHud">1 / 6</strong>
+      <span id="scoreHud">0</span>
+    </div>
+    <div class="stage-row">
+      <div class="sky"><div class="planet s" id="planet">s</div></div>
+      <button class="hear-side" id="modelBtn" type="button" hidden>Hear the sound</button>
+    </div>
+    <p class="prompt" id="prompt">Tap a rocket. Listen. Then Launch.</p>
+    <div class="rockets" id="rocketRow">
+      <div class="rocket-wrap"><button class="rocket" id="rk0" type="button" aria-label="Rocket 1"></button></div>
+      <div class="rocket-wrap"><button class="rocket" id="rk1" type="button" aria-label="Rocket 2"></button></div>
+    </div>
+    <div class="rec-row" id="recRow" hidden>
+      <button class="btn ghost" id="recBtn" type="button"><span class="dot" id="recDot"></span> Record</button>
+      <button class="btn ghost" id="playRecBtn" type="button" disabled>Play me</button>
+    </div>
+    <div class="gap"></div>
+    <button class="btn" id="launchBtn" type="button">Launch</button>
+    <div style="height:8px"></div>
+    <button class="btn tiny ghost" id="homeBtn" type="button">Home</button>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card">
+    <h2 id="modalTitle">Well done!</h2>
+    <p id="modalText"></p>
+    <button class="btn ok" id="modalOk" type="button">Next</button>
+  </div>
+</div>
+
+<script>
+const WEEKS = {
+  1: { name: "Sun", letters: ["s", "a"] },
+  2: { name: "Mars", letters: ["m", "t"] },
+  3: { name: "Moon", letters: ["n", "i"] },
+  4: { name: "Red planet", letters: ["p", "d"] }
+};
+
+let week = 1;
+let pair = WEEKS[1].letters.slice();
+let level = 1, round = 0, score = 0, total = 6;
+let target = "s";
+let rocketMap = ["s", "a"];
+let selected = null;
+let heard = new Set();
+let recordedBlob = null, recUrl = null, mediaRecorder = null, recChunks = [];
+let hasPlayedBack = false, heardModel = false, muted = false;
+
+const planet = document.getElementById("planet");
+const promptEl = document.getElementById("prompt");
+const recRow = document.getElementById("recRow");
+const launchBtn = document.getElementById("launchBtn");
+const modal = document.getElementById("modal");
+
+document.getElementById("muteBtn").onclick = () => {
+  muted = !muted;
+  document.getElementById("muteBtn").textContent = muted ? "Sound off" : "Sound on";
+};
+
+function currentPair() { return WEEKS[week].letters.slice(); }
+
+function setWeek(n) {
+  week = n;
+  pair = currentPair();
+  document.getElementById("weekHint").textContent = "Week " + n + " · " + WEEKS[n].name + " · " + pair.join("  ");
+  document.querySelectorAll(".week-btn").forEach(b => {
+    b.classList.toggle("ghost", Number(b.dataset.week) !== n);
+  });
+}
+document.querySelectorAll(".week-btn").forEach(b => b.onclick = () => setWeek(Number(b.dataset.week)));
+setWeek(1);
+
+let audioCtx = null;
+function ctx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playPhoneme(k) {
+  if (muted) { promptEl.textContent = "Sound is off. Tap Sound on."; return; }
+  const file = new Audio("audio/" + k + ".mp3");
+  file.play().catch(() => playSynth(k));
+}
+
+function playSynth(k) {
+  const ac = ctx();
+  const t0 = ac.currentTime;
+  if (k === "s") {
+    const buf = ac.createBuffer(1, ac.sampleRate * 0.45, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.35;
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3500;
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.6, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+    src.connect(hp); hp.connect(g); g.connect(ac.destination); src.start(); src.stop(t0 + 0.45);
+    return;
+  }
+  const f = { a:[730,1090], i:[270,2290], m:[250,1200], n:[250,1400], t:[1400,1800], p:[900,1400], d:[400,1600] }[k] || [500,1500];
+  const dur = (k === "t" || k === "p" || k === "d") ? 0.12 : 0.45;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  g.connect(ac.destination);
+  f.forEach((freq, i) => {
+    const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = freq;
+    const gg = ac.createGain(); gg.gain.value = i === 0 ? 0.5 : 0.3;
+    o.connect(gg); gg.connect(g); o.start(t0); o.stop(t0 + dur);
+  });
+}
+
+const svgRocket = (color) => `
+<svg viewBox="0 0 90 140" width="92" height="140" aria-hidden="true">
+  <polygon points="45,6 70,40 20,40" fill="${color}"/>
+  <rect x="24" y="38" width="42" height="62" rx="18" fill="#f4f7ff" stroke="#1b1630" stroke-width="3"/>
+  <circle cx="45" cy="62" r="12" fill="#7ec8ff" stroke="#1b1630" stroke-width="3"/>
+  <polygon points="24,88 10,118 24,100" fill="#ff8a4c"/>
+  <polygon points="66,88 80,118 66,100" fill="#ff8a4c"/>
+  <polygon points="32,100 45,132 58,100" fill="#ff5c5c"/>
+</svg>`;
+
+function paintRockets(withLetters) {
+  const colors = ["#7bd389", "#ffd166"];
+  ["rk0", "rk1"].forEach((id, i) => {
+    const letter = withLetters ? rocketMap[i] : "";
+    document.getElementById(id).innerHTML = svgRocket(colors[i]) + (letter ? `<span class="rk-letter">${letter}</span>` : "");
+  });
+}
+paintRockets(false);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showHome() {
+  document.getElementById("home").hidden = false;
+  document.getElementById("play").hidden = true;
+  document.getElementById("levelTag").textContent = "Planet Sound Mission";
+}
+
+function startLevel(n) {
+  pair = currentPair();
+  level = n;
+  round = 0; score = 0;
+  total = n === 2 ? 4 : 6;
+  document.getElementById("home").hidden = true;
+  document.getElementById("play").hidden = false;
+  document.getElementById("levelTag").textContent = "W" + week + " · L" + n;
+  nextRound();
+}
+
+function nextRound() {
+  selected = null;
+  heard = new Set();
+  hasPlayedBack = false;
+  heardModel = false;
+  recordedBlob = null;
+  if (recUrl) URL.revokeObjectURL(recUrl);
+  recUrl = null;
+  document.getElementById("playRecBtn").disabled = true;
+  document.querySelectorAll(".rocket").forEach(r => { r.classList.remove("selected", "fly"); r.style.transform = ""; });
+  round += 1;
+  if (round > total) {
+    modal.querySelector("#modalTitle").textContent = "Level done!";
+    modal.querySelector("#modalText").textContent = "Stars: " + score + " / " + total;
+    modal.querySelector("#modalOk").textContent = "Home";
+    modal.hidden = false;
+    modal.dataset.end = "1";
+    return;
+  }
+  document.getElementById("roundHud").textContent = round + " / " + total;
+  document.getElementById("scoreHud").textContent = "Stars " + score;
+  target = pair[Math.floor(Math.random() * pair.length)];
+  rocketMap = shuffle(pair);
+
+  recRow.hidden = level !== 2;
+  document.getElementById("modelBtn").hidden = level === 1;
+  launchBtn.hidden = level === 3;
+  paintRockets(level === 3);
+
+  if (level === 1) {
+    planet.className = "planet " + target;
+    planet.textContent = target;
+    promptEl.textContent = "Tap a rocket. Listen. Launch the matching sound.";
+    launchBtn.textContent = "Launch";
+  } else if (level === 2) {
+    planet.className = "planet " + target;
+    planet.textContent = target;
+    promptEl.textContent = "1. Hear the sound.  2. Record.  3. Play me.  4. Launch.";
+    launchBtn.textContent = "Launch";
+  } else {
+    planet.className = "planet q";
+    planet.textContent = "?";
+    promptEl.textContent = "Hear the sound. Then tap the matching letter.";
+  }
+}
+
+function tapRocket(i) {
+  if (level === 2) return;
+  if (level === 3) {
+    if (!heardModel) { promptEl.textContent = "Hear the sound first."; return; }
+    finishTrial(rocketMap[i] === target, i);
+    return;
+  }
+  playPhoneme(rocketMap[i]);
+  heard.add(i);
+  selected = i;
+  document.getElementById("rk0").classList.toggle("selected", i === 0);
+  document.getElementById("rk1").classList.toggle("selected", i === 1);
+}
+document.getElementById("rk0").onclick = () => tapRocket(0);
+document.getElementById("rk1").onclick = () => tapRocket(1);
+
+document.getElementById("modelBtn").onclick = () => {
+  if (level === 1) return;
+  playPhoneme(target);
+  heardModel = true;
+  promptEl.textContent = level === 2 ? "Now record your sound." : "Now tap the matching letter.";
+};
+
+document.getElementById("recBtn").onclick = async () => {
+  if (level !== 2) return;
+  if (!heardModel) { promptEl.textContent = "Hear the sound first."; return; }
+  if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      recordedBlob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(recordedBlob);
+      document.getElementById("playRecBtn").disabled = false;
+      document.getElementById("recBtn").textContent = "Record";
+      document.getElementById("recDot").classList.remove("on");
+    };
+    mediaRecorder.start();
+    document.getElementById("recDot").classList.add("on");
+    document.getElementById("recBtn").innerHTML = '<span class="dot on" id="recDot"></span> Stop';
+  } catch (err) {
+    promptEl.textContent = "Microphone needs Chrome / Safari (not file://).";
+  }
+};
+
+document.getElementById("playRecBtn").onclick = () => {
+  if (!recUrl) return;
+  if (muted) { hasPlayedBack = true; return; }
+  new Audio(recUrl).play();
+  hasPlayedBack = true;
+};
+
+launchBtn.onclick = () => {
+  if (level === 1) {
+    if (selected === null) { promptEl.textContent = "Tap a rocket first."; return; }
+    finishTrial(rocketMap[selected] === target, selected);
+  } else if (level === 2) {
+    if (!recordedBlob) { promptEl.textContent = "Record your sound first."; return; }
+    if (!hasPlayedBack) { promptEl.textContent = "Play me first."; return; }
+    finishTrial(true, 0);
+    document.getElementById("rk1").classList.add("fly");
+  }
+};
+
+function finishTrial(ok, rocketIndex) {
+  if (ok) {
+    score += 1;
+    if (rocketIndex !== null) document.getElementById("rk" + rocketIndex).classList.add("fly");
+    modal.querySelector("#modalTitle").textContent = "Yes!";
+    modal.querySelector("#modalText").textContent = "The rocket goes to the planet.";
+    modal.querySelector("#modalOk").textContent = "Next";
+    modal.dataset.end = "";
+    modal.hidden = false;
+  } else {
+    modal.querySelector("#modalTitle").textContent = "Try again";
+    modal.querySelector("#modalText").textContent = "Hear the sound again. Match the sound.";
+    modal.querySelector("#modalOk").textContent = "OK";
+    modal.dataset.end = "retry";
+    modal.hidden = false;
+  }
+}
+
+document.getElementById("modalOk").onclick = () => {
+  modal.hidden = true;
+  if (modal.dataset.end === "1") showHome();
+  else if (modal.dataset.end === "retry") {
+    selected = null;
+    document.querySelectorAll(".rocket").forEach(r => r.classList.remove("selected"));
+  } else nextRound();
+};
+
+document.getElementById("start1").onclick = () => startLevel(1);
+document.getElementById("start2").onclick = () => startLevel(2);
+document.getElementById("start3").onclick = () => startLevel(3);
+document.getElementById("homeBtn").onclick = showHome;
+</script>
+</body>
+</html>
