@@ -3,67 +3,80 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Planet Sound Mission — cards</title>
+<title>Planet Sound Mission — picture cards</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
 <style>
+  :root { --red:#E74C3C; --ink:#F7FBFF; --bg:#0b1630; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: Fredoka, sans-serif; background: #0b1630; color: #1b1630; }
-  header { color: #fff; text-align: center; padding: 12px; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: Fredoka, sans-serif; }
+  header { text-align: center; padding: 10px 12px 0; }
   header a { color: #ffd166; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 12px; }
+  .zh { font-size: .9rem; color: #c9dff7; }
+  .stage { width: min(520px, 100%); margin: 0 auto; padding: 12px; }
   .card {
-    background: #fff; border-radius: 16px; padding: 10px; text-align: center;
-    border: 4px solid #1b1630; min-height: 210px;
+    background: #122044; border: 4px solid #1b1630; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 10px 0 #0006;
   }
-  .letter { font-size: 4rem; line-height: 1; }
-  .word { font-size: 1.4rem; margin-top: 4px; }
-  .pic { height: 72px; display: grid; place-items: center; font-size: 3rem; }
-  .tag { font-size: .85rem; color: #555; }
+  .card img { width: 100%; display: block; background: #0b1630; aspect-ratio: 1; object-fit: contain; }
+  .word {
+    text-align: center; font-size: clamp(2.6rem, 10vw, 4.2rem); font-weight: 700;
+    padding: 14px 8px 18px; letter-spacing: .02em;
+  }
+  .word .r { color: var(--red); }
+  .nav { display: flex; gap: 8px; margin-top: 12px; }
+  button {
+    font-family: inherit; font-weight: 700; font-size: 1.2rem;
+    border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; cursor: pointer;
+  }
+  .btn { flex: 1; background: #ffd166; color: #1b1630; }
+  .btn.ghost { background: #1c3a6e; color: #fff; }
+  .dots { text-align: center; margin-top: 8px; font-size: 1.1rem; }
   @media print {
+    header, .nav, .dots { display: none; }
     body { background: #fff; }
-    header { color: #000; }
-    header a { display: none; }
-    .card { break-inside: avoid; }
+    .stage { width: 100%; }
+    .card { break-inside: avoid; margin-bottom: 16px; box-shadow: none; }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1>Letter + first-sound cards</h1>
-  <p>Ask: First sound? Then show the letter. Do not teach the whole word.</p>
+  <h1 style="margin:8px 0 4px;font-size:1.4rem;">Picture cards</h1>
+  <p class="zh">First sound only. One red letter.</p>
   <p><a href="index.html">Back to game</a></p>
 </header>
-<div class="grid" id="grid"></div>
+<div class="stage">
+  <div class="card">
+    <img id="pic" alt="" />
+    <div class="word" id="word"></div>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" type="button" id="prev">Back</button>
+    <button class="btn" type="button" id="next">Next</button>
+  </div>
+  <p class="dots" id="dots"></p>
+</div>
 <script>
 const CARDS = [
-  {w:1, L:"s", word:"sun", pic:"☀️"},
-  {w:1, L:"s", word:"star", pic:"⭐"},
-  {w:1, L:"a", word:"at", pic:"👉🌙"},
-  {w:1, L:"a", word:"astronaut", pic:"👨‍🚀"},
-  {w:2, L:"m", word:"moon", pic:"🌙"},
-  {w:2, L:"m", word:"Mars", pic:"🔴"},
-  {w:2, L:"t", word:"toy", pic:"🚀"},
-  {w:2, L:"t", word:"two", pic:"⭐⭐"},
-  {w:2, L:"t", word:"tap", pic:"👆"},
-  {w:3, L:"n", word:"night", pic:"🌃"},
-  {w:3, L:"n", word:"nine", pic:"9️⃣"},
-  {w:3, L:"i", word:"in", pic:"📦🚀"},
-  {w:3, L:"i", word:"it", pic:"⭐"},
-  {w:4, L:"p", word:"pop", pic:"💥"},
-  {w:4, L:"p", word:"pink", pic:"🩷"},
-  {w:4, L:"d", word:"dark", pic:"🌑"},
-  {w:4, L:"d", word:"down", pic:"⬇️"}
+  { src: "cards/sun.png", red: "s", rest: "un", sound: "s" },
+  { src: "cards/astronaut.png", red: "a", rest: "stronaut", sound: "a" },
+  { src: "cards/toy.png", red: "t", rest: "oy", sound: "t" },
+  { src: "cards/pop.png", red: "p", rest: "opcorn", sound: "p" },
+  { src: "cards/in.png", red: "i", rest: "n", sound: "i" },
+  { src: "cards/moon.png", red: "m", rest: "oon", sound: "m" },
+  { src: "cards/dark.png", red: "d", rest: "ark", sound: "d" }
 ];
-const grid = document.getElementById("grid");
-CARDS.forEach(c => {
-  const d = document.createElement("div");
-  d.className = "card";
-  d.innerHTML = `<div class="tag">Week ${c.w} · /${c.L}/</div>
-    <div class="letter">${c.L}</div>
-    <div class="pic">${c.pic}</div>
-    <div class="word">${c.word}</div>`;
-  grid.appendChild(d);
-});
+let i = 0;
+function show() {
+  const c = CARDS[i];
+  document.getElementById("pic").src = c.src;
+  document.getElementById("pic").alt = c.red + c.rest;
+  document.getElementById("word").innerHTML = '<span class="r">' + c.red + "</span>" + c.rest;
+  document.getElementById("dots").textContent = (i + 1) + " / " + CARDS.length;
+}
+document.getElementById("prev").onclick = () => { i = (i + CARDS.length - 1) % CARDS.length; show(); };
+document.getElementById("next").onclick = () => { i = (i + 1) % CARDS.length; show(); };
+show();
 </script>
 </body>
 </html>
