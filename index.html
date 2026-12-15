@@ -28,6 +28,7 @@
   .hud { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; }
   button { font-family: inherit; font-weight: 700; cursor: pointer; border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; }
   .btn { background: var(--sun); color: #1b1630; font-size: 1.2rem; padding: 10px 16px; width: 100%; }
+  a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; font-weight: 700; }
   .btn.ghost { background: #1c3a6e; color: #fff; }
   .btn.ok { background: var(--ok); }
   .tiny { min-height: 40px; font-size: 1rem; width: auto; padding: 6px 12px; }
@@ -126,8 +127,9 @@
     <button class="btn ghost" id="start2" type="button">Level 2 — Hear, then record</button>
     <div class="gap"></div>
     <button class="btn ghost" id="start3" type="button">Level 3 — Hear, pick the letter</button>
+    <div class="gap"></div>
+    <a class="btn ghost" href="https://beelim562-pixel.github.io/planet-sound-flip/">Flip cards</a>
     <p class="zh">Letter sounds: computer phonics (not letter names). First sound only.</p>
-    <p class="zh"><a href="cards.html" style="color:#ffd166">Picture / letter cards</a></p>
   </section>
 
   <section id="play" hidden>
