@@ -29,6 +29,8 @@
   button { font-family: inherit; font-weight: 700; cursor: pointer; border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; }
   .btn { background: var(--sun); color: #1b1630; font-size: 1.2rem; padding: 10px 16px; width: 100%; }
   a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; border: 3px solid #0b1630; border-radius: 16px; min-height: 52px; font-weight: 700; }
+  .rev-btn { flex-direction: column; gap: 6px; min-height: 120px; padding: 10px 8px; }
+  .rev-btn img { width: 84px; height: 84px; object-fit: contain; border-radius: 16px; background: #0b1630; pointer-events: none; }
   .btn.ghost { background: #1c3a6e; color: #fff; }
   .btn.ok { background: var(--ok); }
   .tiny { min-height: 40px; font-size: 1rem; width: auto; padding: 6px 12px; }
@@ -122,13 +124,13 @@
       <button class="btn week-btn ghost" data-week="4" type="button"><img src="planets/pluto.png" alt="">Week 4<br>Pluto<br>p  d</button>
     </div>
     <p class="zh" id="weekHint">Letters: —</p>
-    <button class="btn" id="start1" type="button">Level 1 — Hear and launch</button>
+    <button class="btn" id="start1" type="button">Level 1 — Listen and launch 👆</button>
     <div class="gap"></div>
-    <button class="btn ghost" id="start2" type="button">Level 2 — Hear, then record</button>
+    <button class="btn ghost" id="start2" type="button">Level 2 — Listen and record 👂👄</button>
     <div class="gap"></div>
-    <button class="btn ghost" id="start3" type="button">Level 3 — Hear, pick the letter</button>
+    <button class="btn ghost" id="start3" type="button">Level 3 — Listen and pick 👂👆</button>
     <div class="gap"></div>
-    <a class="btn ghost" href="https://beelim562-pixel.github.io/planet-sound-flip/">Flip cards</a>
+    <a class="btn ghost rev-btn" href="https://beelim562-pixel.github.io/planet-sound-flip/"><img src="planets/revision.png" alt="">Revision</a>
     <p class="zh">Letter sounds: computer phonics (not letter names). First sound only.</p>
   </section>
 
