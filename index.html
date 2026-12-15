@@ -54,7 +54,12 @@
   .rockets { display: flex; justify-content: space-around; gap: 12px; margin-top: 12px; }
   .rocket-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; }
   .rocket { width: 92px; height: 140px; background: none; border: 0; padding: 0; filter: drop-shadow(0 6px 0 #0003); position: relative; }
-  .rk-letter { position: absolute; left: 0; right: 0; top: 48px; font-size: 2.2rem; color: #1b1630; pointer-events: none; font-weight: 700; }
+  .rk-letter {
+    position: absolute; left: 0; right: 0; top: 38px; height: 62px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; line-height: 1; color: #1b1630; pointer-events: none; font-weight: 700;
+    text-align: center;
+  }
   .rocket.selected { outline: 4px solid var(--sun); outline-offset: 4px; border-radius: 20px; }
   .rocket.fly { animation: fly .9s ease-in forwards; }
   @keyframes fly { to { transform: translateY(-220px) scale(.7); opacity: .2; } }
