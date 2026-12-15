@@ -51,16 +51,16 @@
   .planet.d { background: radial-gradient(circle at 35% 30%, #3d3d55, #1a1a2e 55%, #0b0b14); color: #fff; }
   .planet.q { background: radial-gradient(circle at 35% 30%, #d0e6ff, #6ea8ff 45%, #2b5aa8); color: #fff; font-size: 3.6rem; }
   .prompt { text-align: center; font-size: 1.15rem; margin: 10px 0; min-height: 2.4em; }
-  .rockets { display: flex; justify-content: space-around; gap: 12px; margin-top: 12px; }
+  .rockets { display: flex; justify-content: space-around; gap: 20px; margin-top: 12px; }
   .rocket-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; }
-  .rocket { width: 92px; height: 140px; background: none; border: 0; padding: 0; filter: drop-shadow(0 6px 0 #0003); position: relative; }
+  .rocket { width: 156px; height: 238px; background: none; border: 0; padding: 0; filter: drop-shadow(0 6px 0 #0003); position: relative; }
   .rk-letter {
-    position: absolute; left: 0; right: 0; top: 46px; height: 32px;
+    position: absolute; left: 0; right: 0; top: 78px; height: 54px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 2rem; line-height: 1; color: #1b1630; pointer-events: none; font-weight: 700;
+    font-size: 3.4rem; line-height: 1; color: #1b1630; pointer-events: none; font-weight: 700;
     text-align: center;
   }
-  .rk-letter.p { transform: translateY(-5px); }
+  .rk-letter.p { transform: translateY(-8px); }
   .rocket.selected { outline: 4px solid var(--sun); outline-offset: 4px; border-radius: 20px; }
   .rocket.fly { animation: fly .9s ease-in forwards; }
   @keyframes fly { to { transform: translateY(-220px) scale(.7); opacity: .2; } }
@@ -247,10 +247,10 @@ function playSynth(k) {
 }
 
 const svgRocket = (color) => `
-<svg viewBox="0 0 90 140" width="92" height="140" aria-hidden="true">
+<svg viewBox="0 0 90 140" width="156" height="238" aria-hidden="true">
   <polygon points="45,6 70,40 20,40" fill="${color}"/>
   <rect x="24" y="38" width="42" height="62" rx="18" fill="#f4f7ff" stroke="#1b1630" stroke-width="3"/>
-  <circle cx="45" cy="62" r="12" fill="#7ec8ff" stroke="#1b1630" stroke-width="3"/>
+  <circle cx="45" cy="62" r="18" fill="#7ec8ff" stroke="#1b1630" stroke-width="3"/>
   <polygon points="24,88 10,118 24,100" fill="#ff8a4c"/>
   <polygon points="66,88 80,118 66,100" fill="#ff8a4c"/>
   <polygon points="32,100 45,132 58,100" fill="#ff5c5c"/>
