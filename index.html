@@ -33,7 +33,15 @@
   .tiny { min-height: 40px; font-size: 1rem; width: auto; padding: 6px 12px; }
   [hidden] { display: none !important; }
   .week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-  .week-btn { min-height: 88px; font-size: 1.05rem; line-height: 1.25; }
+  .week-btn {
+    min-height: 148px; font-size: 1.05rem; line-height: 1.2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 10px 8px;
+  }
+  .week-btn img {
+    width: 84px; height: 84px; object-fit: contain; border-radius: 16px;
+    background: #0b1630; pointer-events: none;
+  }
   .sky { position: relative; height: 240px; border: 3px solid #8fb7ff55; border-radius: 24px; overflow: hidden; background: linear-gradient(#1a3b78, #0c1b3a); }
   .planet {
     position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
@@ -107,10 +115,10 @@
     <p class="zh">Hear the sound. Say the sound. Pick the letter. First sound only.</p>
     <p class="prompt">Pick a planet. Then Level 1, 2 or 3.</p>
     <div class="week-grid">
-      <button class="btn week-btn" data-week="1" type="button">Week 1<br>Sun<br>s  a</button>
-      <button class="btn week-btn ghost" data-week="2" type="button">Week 2<br>Mars<br>m  t</button>
-      <button class="btn week-btn ghost" data-week="3" type="button">Week 3<br>Neptune<br>n  i</button>
-      <button class="btn week-btn ghost" data-week="4" type="button">Week 4<br>Pluto<br>p  d</button>
+      <button class="btn week-btn" data-week="1" type="button"><img src="planets/sun.png" alt="">Week 1<br>Sun<br>s  a</button>
+      <button class="btn week-btn ghost" data-week="2" type="button"><img src="planets/mars.png" alt="">Week 2<br>Mars<br>m  t</button>
+      <button class="btn week-btn ghost" data-week="3" type="button"><img src="planets/neptune.png" alt="">Week 3<br>Neptune<br>n  i</button>
+      <button class="btn week-btn ghost" data-week="4" type="button"><img src="planets/pluto.png" alt="">Week 4<br>Pluto<br>p  d</button>
     </div>
     <p class="zh" id="weekHint">Letters: —</p>
     <button class="btn" id="start1" type="button">Level 1 — Hear and launch</button>
